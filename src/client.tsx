@@ -23,7 +23,7 @@ import {
   Root_UNSTABLE as Root,
   Slot_UNSTABLE as Slot,
   unstable_combineElements as combineElements,
-  unstable_isBuildIdMismatch as isBuildIdMismatch,
+  unstable_shouldReloadForBuildIdMismatch as shouldReloadForBuildIdMismatch,
   useElementsPromise_UNSTABLE as useElementsPromise,
   useMergeElements_UNSTABLE as useMergeElements,
   useRegisterRscReloadListener_UNSTABLE as useRegisterRscReloadListener,
@@ -700,7 +700,7 @@ function InnerRouter({ fallbackRoute }: { fallbackRoute: Route }) {
               }
               if (outcome.type === 'failed') {
                 settlePending();
-                if (isBuildIdMismatch(outcome.error)) {
+                if (shouldReloadForBuildIdMismatch(outcome.error, true)) {
                   reloadDocument(outcome.url);
                   return resolve();
                 }
