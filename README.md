@@ -14,7 +14,7 @@ Because the Navigation API intercepts plain `<a>` clicks, **every `<a>` already 
 npm install waku-navigation
 ```
 
-Requires Waku 1.0.0-rc.5 or later and its React 19.3.1 peers.
+Requires Waku 1.0.0-rc.6 or later and its React 19.3.1 peers.
 
 ## Quick start
 
@@ -217,6 +217,10 @@ import { Slice } from 'waku-navigation';
 
 ---
 
+## Migration from 0.0.8
+
+Upgrade Waku to 1.0.0-rc.6.
+
 ## Migration from 0.0.6
 
 Upgrade Waku to 1.0.0-rc.4 and React, React DOM, and React Server DOM Webpack to 19.3.1. Replace object destinations with hrefs constructed by `unstable_createRouteHref`. Pass local route descriptors to the search hooks, and remove `SearchCodecsProvider_UNSTABLE` or its deprecated `Unstable_SearchCodecsProvider` alias. Both exports have been removed with Waku's codec registry.
@@ -296,7 +300,7 @@ Non-404 refetch failures (network errors, server 5xx) are rethrown during render
 
 ### Lower-level `unstable_*` exports
 
-Import low-level helpers from `waku/router/client-core` and `waku/minimal/client`:
+Import low-level helpers from `waku/router/client-core`:
 
 ```ts
 import {
@@ -309,12 +313,11 @@ import {
   unstable_getSliceSlotId,
   unstable_parseRoute,
 } from 'waku/router/client-core';
-import { unstable_getErrorInfo } from 'waku/minimal/client';
 ```
 
 `unstable_RouterContext` is private to Waku's History API router, and `waku-navigation` doesn't provide it. Read the current route with `useRouter()`, or with `useRouterHost_UNSTABLE` from `waku/router/client-core`.
 
-Internally `waku-navigation` builds on `waku/router/client-core` (`unstable_load`, `useRouterCache_UNSTABLE`, `RouterHostContext_UNSTABLE`, …) to interop with Waku's RSC store, slot IDs, and error metadata.
+Internally `waku-navigation` builds on `waku/router/client-core` (`unstable_load`, `useRouterCache_UNSTABLE`, `RouterHostContext_UNSTABLE`, …) to interop with Waku's RSC store and slot IDs.
 
 ---
 
@@ -329,8 +332,8 @@ These are all handled inside the navigate-event listener so apps usually don't n
 - **Abort during transition** — `event.signal` is passed to the fetch, so a fast-clicked second navigation cleanly cancels the first without committing stale state.
 - **React's default transition indicator** — React (≥19.2) fires a fake same-URL navigation tagged `info: 'react-transition'` for every transition, intercepting it to show the browser's native spinner. The router skips these (they aren't route changes), so an unrelated `useTransition` anywhere in your app never triggers a refetch.
 - **404 on the client** — Waku answers a missing route with your `/404` page, and the router renders the route the response names (`ROUTE_ID`), so the slot points at `/404` while the URL still reflects the user's request. A fetch that fails with a 404 is followed to `/404` by Waku's `unstable_load`, and a redirect off the app replaces the document.
-- **Redirects** — a redirect a page requests (`requestRedirect` or `unstable_redirect`) is followed and the address bar moves to where it lands. Redirects and custom-404 follows share Waku's per-navigation budget; a loop or a chain that runs out stops with an error at the nearest error boundary. A redirect that resolves later, inside a Suspense boundary, is followed only if no newer navigation or fragment change has happened since.
-- **Server functions** — responses from server functions go through Waku's server function routing: `requestRefresh()` and `unstable_rerenderRoute()` update the page they were called from, a response for another route navigates there, and a redirect is followed. A navigation that starts later wins over an older one still loading.
+- **Redirects** — a redirect a page requests with `requestRedirect()` is followed and the address bar moves to where it lands. Redirects and custom-404 follows share Waku's per-navigation budget; a loop or a chain that runs out stops with an error at the nearest error boundary. A redirect that resolves later, inside a Suspense boundary, is followed only if no newer navigation or fragment change has happened since.
+- **Server functions** — responses from server functions go through Waku's server function routing: `requestRefresh()` updates the page it was called from, a response for another route navigates there, and a redirect is followed. A navigation that starts later wins over an older one still loading.
 - **Scrolling** — a push or replace scrolls to the fragment's target once the destination commits, or to the top when there is no target. Back/forward keep the browser's scroll restoration.
 - **Static route cache** — routes with `getConfig({ render: 'static' })` are recorded in Waku's router cache (`useRouterCache_UNSTABLE`) after their first fetch; revisits skip the refetch entirely (the RSC payload is already in Waku's store).
 - **`X-Waku-Etags` header** — every refetch sends the etags of elements already in the store so the server can skip re-rendering shared layouts/slices whose etag still matches. Waku's `unstable_load` fetches with the current elements as its base and sets the header itself, so the router gets this for free.
