@@ -217,6 +217,10 @@ import { Slice } from 'waku-navigation';
 
 ---
 
+## Migration from 0.0.8
+
+Upgrade Waku to 1.0.0-rc.6.
+
 ## Migration from 0.0.6
 
 Upgrade Waku to 1.0.0-rc.4 and React, React DOM, and React Server DOM Webpack to 19.3.1. Replace object destinations with hrefs constructed by `unstable_createRouteHref`. Pass local route descriptors to the search hooks, and remove `SearchCodecsProvider_UNSTABLE` or its deprecated `Unstable_SearchCodecsProvider` alias. Both exports have been removed with Waku's codec registry.
@@ -296,7 +300,7 @@ Non-404 refetch failures (network errors, server 5xx) are rethrown during render
 
 ### Lower-level `unstable_*` exports
 
-Import low-level helpers from `waku/router/client-core` and `waku/minimal/client`:
+Import low-level helpers from `waku/router/client-core`:
 
 ```ts
 import {
@@ -309,12 +313,11 @@ import {
   unstable_getSliceSlotId,
   unstable_parseRoute,
 } from 'waku/router/client-core';
-import { unstable_getErrorInfo } from 'waku/minimal/client';
 ```
 
 `unstable_RouterContext` is private to Waku's History API router, and `waku-navigation` doesn't provide it. Read the current route with `useRouter()`, or with `useRouterHost_UNSTABLE` from `waku/router/client-core`.
 
-Internally `waku-navigation` builds on `waku/router/client-core` (`unstable_load`, `useRouterCache_UNSTABLE`, `RouterHostContext_UNSTABLE`, …) to interop with Waku's RSC store, slot IDs, and error metadata.
+Internally `waku-navigation` builds on `waku/router/client-core` (`unstable_load`, `useRouterCache_UNSTABLE`, `RouterHostContext_UNSTABLE`, …) to interop with Waku's RSC store and slot IDs.
 
 ---
 
