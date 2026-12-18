@@ -563,11 +563,11 @@ test('constructed href URL-encodes param values', async ({ page }) => {
   await page.goto('/');
   await waitForHydration(page);
 
-  // params: { id: 'a b' } -> buildRouteHref percent-encodes the space into the
-  // URL. (waku passes the raw path segment to the page, so it renders encoded.)
+  // params: { id: 'a b' } -> the space is percent-encoded in the URL, and
+  // waku passes the decoded param to the page.
   await page.getByTestId('user-push-encoded').click();
   await expect(page).toHaveURL('/user/a%20b');
-  await expect(page.getByTestId('user-heading')).toHaveText('User: a%20b');
+  await expect(page.getByTestId('user-heading')).toHaveText('User: a b');
 });
 
 test('useParams_UNSTABLE reads the typed, decoded route params', async ({
@@ -579,7 +579,7 @@ test('useParams_UNSTABLE reads the typed, decoded route params', async ({
     'params.id: alice',
   );
 
-  // Unlike the raw page prop, useParams_UNSTABLE decodes the segment: %20 -> ' '.
+  // useParams_UNSTABLE decodes the segment like the page prop: %20 -> ' '.
   await page.goto('/user/a%20b');
   await waitForHydration(page);
   await expect(page.getByTestId('user-params-id')).toHaveText('params.id: a b');

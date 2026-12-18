@@ -1,6 +1,10 @@
 import { UserParams } from '../../components/user-params.js';
 
-export default function UserPage({ id }: { id: string }) {
+export default function UserPage({
+  params: { id },
+}: {
+  params: { id: string };
+}) {
   return (
     <>
       <h1 data-testid="user-heading">User: {id}</h1>
